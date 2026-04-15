@@ -1,9 +1,15 @@
+import 'dotenv/config';
+
 function required(name: string, fallback?: string): string {
   const value = process.env[name] ?? fallback;
   if (!value) {
     throw new Error(`Missing required env var: ${name}`);
   }
   return value;
+}
+
+function optional(name: string): string | undefined {
+  return process.env[name];
 }
 
 function intFromEnv(name: string, fallback: number): number {
@@ -20,10 +26,19 @@ export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   appName: process.env.APP_NAME ?? 'b84-rv-engine',
   logLevel: process.env.LOG_LEVEL ?? 'info',
+  timezone: process.env.TZ ?? 'UTC',
 
   controlPlanePort: intFromEnv('CONTROL_PLANE_PORT', 3100),
   apiPort: intFromEnv('API_PORT', 4100),
   workerHealthPort: intFromEnv('WORKER_HEALTH_PORT', 4110),
 
   publicApiBaseUrl: required('PUBLIC_API_BASE_URL', 'http://localhost:4100'),
+  databaseUrl:
+    optional('DATABASE_URL') ||
+    optional('RENDER_POSTGRES_EXTERNAL_URL') ||
+    optional('RENDER_POSTGRES_INTERNAL_URL') ||
+    '',
+  renderServiceName: optional('RENDER_SERVICE_NAME') ?? 'b84-rv-engine',
+  renderEnvironment: optional('RENDER_ENVIRONMENT') ?? 'local',
+  redisUrl: optional('REDIS_URL') ?? '',
 };
